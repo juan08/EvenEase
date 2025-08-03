@@ -1,0 +1,20 @@
+
+<!-- Components/EventCard.razor -->
+<div class="card event-card">
+    <div class="card-body">
+        <h5 class="card-title">@EventName</h5>
+        <h6 class="card-subtitle mb-2 text-muted">@EventDate.ToString("MMMM dd, yyyy")</h6>
+        <p class="card-text">@Location</p>
+        <a class="btn btn-primary" href="/eventdetails/@EventId">View Details</a>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string EventName { get; set; }
+    [Parameter] public DateTime EventDate { get; set; }
+    [Parameter] public string Location { get; set; }
+    [Parameter] public int EventId { get; set; }
+
+    [Parameter] public EventCallback OnEventUpdated { get; set; }
+
+}

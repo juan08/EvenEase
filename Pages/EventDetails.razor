@@ -1,0 +1,54 @@
+@page "/eventdetails/{EventId:int}"
+@using EventEase.Services
+@using EventEase.Models
+@inject EventService EventService
+
+@inject UserSessionService Session
+
+
+<h3>Event Details</h3>
+
+@if (eventDetails is null)
+{
+    <p>Loading event details...</p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h4 class="card-title">@eventDetails.Name</h4>
+            <h6 class="card-subtitle mb-2 text-muted">@eventDetails.Date.ToString("MMMM dd, yyyy")</h6>
+            <p class="card-text"><strong>Location:</strong> @eventDetails.Location</p>
+            <p class="card-text">@eventDetails.Description</p>
+            <a class="btn btn-success mt-3" href="/register/@eventDetails.Id">Register Now</a>
+            
+            @if (Session.IsRegistered(EventId))
+            {
+                <a class="btn btn-outline-primary mt-2" href="/attend/@EventId">Mark Attendance</a>
+            }
+            
+            <a class="btn btn-secondary mt-3" href="/events">Back to Events</a>
+
+        </div>
+    </div>
+}
+
+@if (Session.IsRegistered(EventId))
+{
+    <div class="alert alert-info">
+        You are already registered for this event, @Session.UserName!
+    </div>
+}
+
+
+@code {
+    [Parameter] public int EventId { get; set; }
+    private Event? eventDetails;
+
+    
+protected override void OnInitialized()
+    {
+        eventDetails = EventService.GetEventById(EventId);
+    }
+
+}

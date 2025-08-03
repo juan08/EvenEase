@@ -1,0 +1,72 @@
+@page "/register/{EventId:int}"
+@using EventEase.Services
+@using EventEase.Models
+@using System.ComponentModel.DataAnnotations
+@inject EventService EventService
+@inject UserSessionService Session
+
+
+<h3>Register for @eventDetails?.Name</h3>
+
+@if (eventDetails is not null)
+{
+    <p>@eventDetails.Date.ToString("MMMM dd, yyyy") - @eventDetails.Location</p>
+
+    @if (isSubmitted)
+    {
+        <div class="alert alert-success mt-3">
+            Thank you, @registration.Name! You have successfully registered for @eventDetails.Name.
+        </div>
+    }
+    else
+    {
+        <EditForm Model="@registration" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+            <InputText @bind-Value="registration.Name" placeholder="Your Name" class="form-control mb-2" />
+            <InputText @bind-Value="registration.Email" placeholder="Your Email" class="form-control mb-2" />
+            <button type="submit" class="btn btn-success">Submit</button>
+        </EditForm>
+    }
+
+    <a class="btn btn-secondary mt-3" href="/eventdetails/@eventDetails.Id">Back to Details</a>
+}
+else
+{
+    <p>Loading...</p>
+}
+
+@code {
+    [Parameter] public int EventId { get; set; }
+    private Event? eventDetails;
+    private RegistrationModel registration = new();
+    private bool isSubmitted = false;
+
+    protected override void OnInitialized()
+    {
+        eventDetails = EventService.GetEventById(EventId);
+    }
+
+    private void HandleSubmit()
+    {
+        isSubmitted = true;
+        Session.UserName = registration.Name;
+        Session.Email = registration.Email;
+        Session.RegisterEvent(EventId);
+
+        Console.WriteLine($"Registered: {registration.Name} for {eventDetails?.Name}");
+
+    }
+
+    public class RegistrationModel
+    {
+        [Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Invalid email address.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}
+

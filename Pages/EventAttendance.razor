@@ -1,0 +1,40 @@
+@page "/attend/{EventId:int}"
+@inject UserSessionService Session
+@inject NavigationManager NavManager
+
+<h3>Event Attendance</h3>
+
+@if (!Session.IsRegistered(EventId))
+{
+    <div class="alert alert-warning">
+        You are not registered for this event.
+    </div>
+}
+else if (Session.HasAttended(EventId))
+{
+    <div class="alert alert-info">
+        You have already marked attendance for this event.
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        Thank you, @Session.UserName! Your attendance for event ID @EventId has been recorded.
+    </div>
+}
+
+<a class="btn btn-secondary mt-3" @onclick="GoBack">Back to Events</a>
+
+@code {
+    [Parameter] public int EventId { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Session.IsRegistered(EventId) && !Session.HasAttended(EventId))
+        {
+            Session.MarkAttendance(EventId);
+        }
+    }
+
+    private void GoBack() => NavManager.NavigateTo("/events");
+}

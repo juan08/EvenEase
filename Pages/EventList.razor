@@ -1,0 +1,36 @@
+@page "/events"
+@using System.Globalization
+
+<h3>Manage Events</h3>
+
+@foreach (var ev in Events)
+{
+    <EventCard EventName="@ev.Name"
+               EventDate="@ev.Date"
+               Location="@ev.Location"
+               EventId="@ev.Id"
+               OnEventUpdated="(updated) => UpdateEvent(ev, ((string name, DateTime date, string location))updated)" />
+}
+
+@code {
+    private List<Event> Events = new()
+    {
+        new Event { Id = 1, Name = "Corporate Gala", Date = DateTime.Today.AddDays(10), Location = "Paris" },
+        new Event { Id = 2, Name = "Tech Conference", Date = DateTime.Today.AddDays(20), Location = "Lyon" }
+    };
+
+    private void UpdateEvent(Event ev, (string name, DateTime date, string location) updated)
+    {
+        ev.Name = updated.name;
+        ev.Date = updated.date;
+        ev.Location = updated.location;
+    }
+
+    public class Event
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public DateTime Date { get; set; }
+        public string Location { get; set; }
+    }
+}
